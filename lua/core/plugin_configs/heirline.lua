@@ -171,6 +171,15 @@ local GitBranch = {
     { provider = " " }
 }
 
+-- Header colors for the winbar: the neo-tree header lights up like the active
+-- buffer tab while the tree has focus, everything else stays plain.
+local function special_header_hl()
+  if vim.bo.filetype == "neo-tree" and conditions.is_active() then
+    return { fg = colors.bg_0, bg = colors.accent_blue, bold = true }
+  end
+  return { bg = colors.bg_1 }
+end
+
 local FileTypeName = {
   condition = function()
     return winbarComponentBlacklist(true)
@@ -179,7 +188,18 @@ local FileTypeName = {
     local filetype = vim.bo.filetype
     return "%=" .. filetype
   end,
-  hl = { bg = colors.bg_1 },
+  hl = function()
+    return special_header_hl()
+  end,
+}
+
+-- right-hand padding of the winbar; matches the header so a focused neo-tree
+-- header is highlighted across its full width
+local WinBarFill = {
+  provider = "%=",
+  hl = function()
+    return special_header_hl()
+  end,
 }
 
 local FileName = {
@@ -337,7 +357,7 @@ local WinBar = {
     RightFancy,
     BufferLineWrapper,
     FileTypeName,
-    Fill,
+    WinBarFill,
     GitBranch,
   }
 }
