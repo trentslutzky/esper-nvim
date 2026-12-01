@@ -31,6 +31,9 @@ local plugins = {
   "williamboman/mason-lspconfig.nvim",
   "neovim/nvim-lspconfig",
 
+  -- formatting
+  "stevearc/conform.nvim",
+
   -- nvim tree
   -- "nvim-tree/nvim-tree.lua",
 
