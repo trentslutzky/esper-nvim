@@ -1,39 +1,7 @@
 require('core.plugin_configs')
 
-local vim = vim
-local g = vim.g
-
 local colors = require("colors")
-local lighten = require('util').lighten
 
-local term = require('util').term
-
-local ts_utils = require 'nvim-treesitter.ts_utils'
-
-local signs = { Error = "", Warn = "󰗖", Hint = "", Info = "" }
-for type, icon in pairs(signs) do
-  local hl = "DiagnosticSign" .. type
-  vim.fn.sign_define(hl, { text = icon, texthl = hl })
-end
-
-vim.diagnostic.config({
-  virtual_text = false,
-  signs = true,
-  underline = true,
-  update_in_insert = false,
-  severity_sort = false,
-})
-
-require('diagflow').setup({
-  scope = "line",
-  text_align = "right",
-  placement = "top",
-  show_sign = true,
-  show_borders = true,
-  max_height = 20,
-})
-
--- Autocommand to delete the [No Name] buffer when entering another file
 vim.api.nvim_create_autocmd("BufEnter", {
   callback = function()
     local current_buf = vim.api.nvim_get_current_buf()
@@ -61,7 +29,7 @@ vim.api.nvim_create_autocmd({ "BufEnter", "FileType" }, {
 
 -- Function to get the function name under the cursor
 local function get_function_name()
-  local current_node = ts_utils.get_node_at_cursor()
+  local current_node = vim.treesitter.get_node()
   local expr = current_node
   while expr do
     if expr:type() == 'function_definition' or expr:type() == 'class_definition' then
@@ -125,12 +93,43 @@ require('numbers').setup({
   },
 })
 
-require("nvim-treesitter.configs").setup({
-  ensure_installed = {"lua", "vim", "python"},
-  auto_install = true,
-  highlight = {
-    enable = true,
+-- nvim-treesitter (main branch): the old master `highlight`/`auto_install`
+-- module system is gone. Parsers are installed via the `nvim-treesitter`
+-- module (requires the `tree-sitter` CLI to compile), and highlighting is
+-- enabled per-buffer with vim.treesitter.start() from a FileType autocmd.
+local ts = require("nvim-treesitter")
+
+-- Install any parsers we care about that aren't present yet. Guarded on the
+-- tree-sitter CLI so startup stays error-free if it isn't installed; existing
+-- parsers on runtimepath keep highlighting either way.
+if vim.fn.executable("tree-sitter") == 1 then
+  -- lua/vim/python are the languages this config actually uses; vimdoc,
+  -- markdown, markdown_inline and query are the filetypes whose built-in
+  -- ftplugins auto-start treesitter, so they need matching parsers present.
+  local want = {
+    "lua", "vim", "vimdoc", "python",
+    "markdown", "markdown_inline", "query",
   }
+  local have = {}
+  for _, lang in ipairs(ts.get_installed()) do
+    have[lang] = true
+  end
+  local missing = vim.tbl_filter(function(lang)
+    return not have[lang]
+  end, want)
+  if #missing > 0 then
+    ts.install(missing)
+  end
+end
+
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("ts_highlight", { clear = true }),
+  callback = function(ev)
+    local lang = vim.treesitter.language.get_lang(vim.bo[ev.buf].filetype)
+    if lang then
+      pcall(vim.treesitter.start, ev.buf, lang)
+    end
+  end,
 })
 
 require("ibl").setup {
@@ -188,9 +187,9 @@ require('gitsigns').setup({
 --   disable_filetype = { "TelescopePrompt" , "vim" },
 -- })
 
-g.floaterm_title = ""
-g.floaterm_borderchars = "        "
-g.floaterm_autoclose = 0
+-- g.floaterm_title = ""
+-- g.floaterm_borderchars = "        "
+-- g.floaterm_autoclose = 0
 
 -- require('neorg').setup {
 --     load = {
@@ -262,4 +261,4 @@ require("reactive").setup({
 -- })
 
 
-require("leap").set_default_mappings()
+-- require("leap").set_default_mappings()

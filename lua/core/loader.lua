@@ -10,7 +10,7 @@ local plugins = {
   
   "dgagn/diagflow.nvim",
 
-  "ggandor/leap.nvim",
+  -- "ggandor/leap.nvim",
 
   -- telescope is essential
   {
@@ -46,10 +46,10 @@ local plugins = {
   },
 
   -- github copilot
-  "github/copilot.vim", 
+  -- "github/copilot.vim", 
 
   -- treesitter
-  {"nvim-treesitter/nvim-treesitter", build = ":TSUpdate"},
+  {"nvim-treesitter/nvim-treesitter", branch = "main", build = ":TSUpdate"},
 
   -- autocomplete & snippets
   "hrsh7th/nvim-cmp",
@@ -97,7 +97,7 @@ local plugins = {
 
   "folke/todo-comments.nvim",
 
-  "rasulomaroff/reactive.nvim",
+  "rasulomaroff/reactive.nvim"
 }
 
 local opts = {}

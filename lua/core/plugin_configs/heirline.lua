@@ -2,6 +2,8 @@ local conditions = require("heirline.conditions")
 local utils = require("heirline.utils")
 local colors = require("colors")
 
+print("heirline.lua loaded")
+
 local theme = {
   Statusline = { bg = colors.bg_1 },
   WinBar = { bg = colors.bg_1 },
