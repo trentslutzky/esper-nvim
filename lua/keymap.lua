@@ -41,10 +41,38 @@ set("n","<C-Up>","<C-W>k")
 set("n","<C-Right>","<C-W>l")
 
 -- switch buffers with control-t
-set("n","<C-T>","<cmd>bn<cr>")
+-- From neo-tree, leave the tree open and jump to the first open buffer in the
+-- editing window instead of cycling buffers inside the tree's window.
+set("n","<C-T>",function()
+  if vim.bo.filetype ~= "neo-tree" then
+    vim.cmd("bnext")
+    return
+  end
+  local first = vim.tbl_filter(function(b)
+    return vim.bo[b].buflisted
+  end, vim.api.nvim_list_bufs())[1]
+  for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    local buf = vim.api.nvim_win_get_buf(win)
+    if vim.bo[buf].filetype ~= "neo-tree" and vim.api.nvim_win_get_config(win).relative == "" then
+      vim.api.nvim_set_current_win(win)
+      if first then
+        vim.api.nvim_set_current_buf(first)
+      end
+      return
+    end
+  end
+end)
 
 -- close buffers with control-w
-set("n","<C-W>","<cmd>bd<cr>")
+-- Uses bufdelete.nvim rather than :bd, which closes the window along with the
+-- buffer and so leaves neo-tree as the only (full-screen) window.
+set("n","<C-W>",function()
+  if vim.bo.filetype == "neo-tree" then
+    vim.cmd("Neotree close")
+  else
+    require("bufdelete").bufdelete(0)
+  end
+end)
 vim.keymap.del("n", "<C-W>d")
 vim.keymap.del("n", "<C-W><C-D>")
 
